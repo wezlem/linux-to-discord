@@ -1,12 +1,15 @@
 # linux-to-discord
 
+![](https://media1.tenor.com/m/beB5rMzDSPkAAAAd/penguin-cute-penguin.gif)
+
+
 Bir klasöre yeni `.txt` dosyası düşünce, onu otomatik Discord kanalına atan küçük bir script.
 
 Periyodik kontrol falan yapmıyor, Linux'un `inotify` özelliğiyle klasörü dinliyor ve dosya gelir gelmez tetikleniyor.
 
 ## Nasıl çalışıyor
 
-Klasöre dosya düşer → script anında fark eder → webhook ile Discord'a gönderir.
+Klasöre dosya düşer > script anında fark eder > webhook ile Discord'a gönderir.
 
 Bot kurmaya, token'a falan gerek yok, sadece kanaldan alınan bir webhook linki kullanılıyor.
 
@@ -24,9 +27,9 @@ Bot kurmaya, token'a falan gerek yok, sadece kanaldan alınan bir webhook linki 
    sudo apt update && sudo apt install inotify-tools -y
    ```
 
-2. Discord'da webhook oluştur (Kanal Ayarları → Entegrasyonlar → Webhook'lar → Yeni Webhook), linki kopyala.
+2. Discord'da webhook oluştur, kanal seç, linki kopyala.
 
-3. `izle.sh` içindeki iki satırı doldur:
+3. `leone.sh` içindeki iki satırı doldur:
    ```
    WEBHOOK_URL="https://discord.com/api/webhooks/XXXX/YYYY"
    KLASOR="/root/Downloads"
@@ -34,24 +37,24 @@ Bot kurmaya, token'a falan gerek yok, sadece kanaldan alınan bir webhook linki 
 
 4. Çalıştırılabilir yap:
    ```
-   chmod +x izle.sh
+   chmod +x leone.sh
    ```
 
 5. Elle test et:
    ```
-   ./izle.sh
+   ./leone.sh
    ```
    Klasöre bir `.txt` bırak, Discord'a düşüyor mu bak. Çalıştıysa `Ctrl+C`.
 
 6. pm2 ile kalıcı çalıştır:
    ```
-   pm2 start izle.sh --name "dosya-izleyici" --interpreter bash
+   pm2 start izle.sh --name "istedigin-nick" --interpreter bash
    pm2 save
    ```
 
-## Neden close_write + moved_to
+## inotify olayları
 
-`close_write`, dosya yazımı bitip kapandığında tetikleniyor — yarım/bozuk dosya gönderilmesin diye. `moved_to` da bazı indirme yöntemlerinin dosyayı önce geçici adla indirip sonra gerçek adına taşıması durumunu yakalıyor.
+`close_write`, dosya yazımı bitip kapandığında tetikleniyor — yarım/bozuk dosya gönderilmesin diye. `moved_to` da bazı indirme yöntemlerinin dosyayı önce geçici adla indirip sonra gerçek adına taşıması durumunu hallediyor.
 
 ## Neden webhook, bot değil
 
@@ -59,4 +62,4 @@ Bot kurmaya, token'a falan gerek yok, sadece kanaldan alınan bir webhook linki 
 
 ## Not
 
-Webhook linkini kimseyle paylaşma, ele geçiren o kanala istediğini gönderebilir. Script şu an sadece `.txt` dosyalarına bakıyor, başka uzantı istersen script içindeki filtre satırını değiştir.
+Webhook linkini kimseyle paylaşma. Patlarsın.
